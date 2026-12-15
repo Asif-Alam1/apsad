@@ -14,6 +14,13 @@ const teamMembers = [
     bio: "Presiding over the association's restorations, campaigns, and partnerships — from the Zaki Nassif Museum to the defense of Beirut's old houses.",
   },
   {
+    name: "Dr. Nabil Nassif",
+    title: "Executive Committee",
+    imageUrl: "/nabil-nassif.jpg",
+    focus: "45% 30%",
+    bio: "Of the American University of Beirut, elected to the committee in 2013. He spoke for the composer's heirs, the Nassif family, when the Zaki Nassif Museum opened in Mashghara in 2016.",
+  },
+  {
     name: "Costa Doumani",
     title: "Director of Operations",
     imageUrl: "/Costa.jpg",
@@ -55,16 +62,10 @@ export function TeamSection() {
           </div>
         </Reveal>
 
-        <ul className="grid md:grid-cols-3 border-y border-border">
+        {/* gap-px over a border-coloured ground draws the hairlines for any number of people */}
+        <ul className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-border border-y border-border">
           {teamMembers.map((member, index) => (
-            <li
-              key={member.name}
-              className={`py-10 md:py-12 ${
-                index > 0
-                  ? "border-t md:border-t-0 md:border-l border-border md:pl-8 lg:pl-10"
-                  : ""
-              } ${index < teamMembers.length - 1 ? "md:pr-8 lg:pr-10" : ""}`}
-            >
+            <li key={member.name} className="bg-background py-10 md:py-12 md:px-8 lg:px-6">
               <Reveal delay={index * 150}>
                 <figure className="plate-hover group grid grid-cols-[auto_1fr] md:grid-cols-1 gap-x-6 gap-y-7 items-start">
                   <div className="w-[128px] sm:w-[168px] md:w-[184px] border border-border p-2 md:p-2.5">
