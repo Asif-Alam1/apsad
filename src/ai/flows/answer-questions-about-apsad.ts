@@ -311,7 +311,7 @@ Also: campaigns, conferences, debates, publications (in French, English, and Ara
 ### Leadership:
 - **President**: Raya Daouk
 - **Vice-President**: Talal Makdessi
-- **Dr. Nabil Nassif** (American University of Beirut): executive committee member since 2013; represented the Nassif family, Zaki Nassif's heirs, at the opening of the Zaki Nassif Museum in 2016
+- **Dr. Nabil Nassif**: executive committee member since 2013; nephew of the composer Zaki Nassif, he represented the family (the composer's heirs) at the Zaki Nassif Museum opening in 2016. Professor of Mathematics at the American University of Beirut since 2004 (applied and computational mathematics), MS and PhD from Harvard, engineering diploma from the École Centrale de Paris; formerly professor at the Université de Reims; founding first president of the Lebanese Society for the Mathematical Sciences. Chairs AUB's Zaki Nassif Program for Music, founded in December 2004 to preserve the composer's musical heritage
 - **Executive committee**: 12 members elected by the general assembly (about 69 members; 52 attended the 2015 assembly)
 - Architects who have worked with APSAD include Yasmine Makaroun and Hana Alamuddine Haydar
 
