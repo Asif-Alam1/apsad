@@ -18,7 +18,7 @@ const teamMembers = [
     title: "Executive Committee",
     imageUrl: "/nabil-nassif.jpg",
     focus: "45% 30%",
-    bio: "Of the American University of Beirut, elected to the committee in 2013. He spoke for the composer's heirs, the Nassif family, when the Zaki Nassif Museum opened in Mashghara in 2016.",
+    bio: "Professor of Mathematics at the American University of Beirut and nephew of Zaki Nassif, whose legacy he guards as chair of AUB's Zaki Nassif Program for Music. On the committee since 2013.",
   },
   {
     name: "Costa Doumani",
