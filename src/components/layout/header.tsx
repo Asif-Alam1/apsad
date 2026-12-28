@@ -25,7 +25,6 @@ const isActiveItem = (pathname: string, item: { href: string; match: string[] })
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
   const pathname = usePathname();
 
   /* Nocturne pages get light chrome; daylight pages get ink chrome */
@@ -33,9 +32,9 @@ export function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(total > 0 ? window.scrollY / total : 0);
+      // While the home hero is pinned it is one scene, so the bar stays clear until it lets go.
+      const pinned = (document.getElementById('hero')?.offsetHeight ?? 0) - window.innerHeight;
+      setScrolled(window.scrollY > (pinned > window.innerHeight * 0.6 ? pinned + 10 : 50));
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -185,8 +184,8 @@ export function Header() {
 
       {/* Scroll Progress Bar */}
       <div
-        className={`absolute bottom-0 left-0 h-[2px] ${nocturne ? 'bg-[hsl(38_52%_63%)]' : 'bg-primary'}`}
-        style={{ width: `${progress * 100}%`, transition: 'none' }}
+        className={`scroll-progress absolute bottom-0 left-0 h-[2px] w-full ${nocturne ? 'bg-[hsl(38_52%_63%)]' : 'bg-primary'}`}
+        style={{ opacity: scrolled ? 1 : 0 }}
         aria-hidden="true"
       />
     </header>

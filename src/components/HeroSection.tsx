@@ -1,198 +1,318 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react';
-import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Magnetic } from "@/components/ui/magnetic";
-import { CharReveal } from "@/components/ui/char-reveal";
-import { DONE_EVENT, isPreloaderRunning } from "@/components/ui/preloader";
+import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, Pause, Play } from 'lucide-react';
+import { DONE_EVENT, isPreloaderRunning } from '@/components/ui/preloader';
 
-const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
+/*
+ * The view from the house. Every fate below is what the APSAD record files
+ * against that photograph ("actuellement détruit", "restaurée en 1969", or the
+ * date of the survey sheet). `wall` and `glow` come from the slide itself: the
+ * colour film has drifted with age, and its light tints the room.
+ */
+const plates = [
+  {
+    src: '/archive/bijoutiers-1.jpg',
+    alt: 'Shopfronts and two men under the vault of the Jeweler’s Souk in Beirut, on a slide faded to orange',
+    name: 'The Jeweler’s Souk, Beirut',
+    fate: 'Lost',
+    position: '100% 62%',
+    wall: '#43110a',
+    glow: '#ff7b33',
+  },
+  {
+    src: '/archive/abey-1.jpg',
+    alt: 'A stone house in Abey with five arched windows of coloured glass',
+    name: 'Nakad House, Abey',
+    fate: 'Restored 1969',
+    position: '50% 22%',
+    wall: '#231a13',
+    glow: '#d9c7a6',
+  },
+  {
+    src: '/legacy/gallery/75.jpg',
+    alt: 'The arcaded courtyard of the Khan el-Franj in Saida beside the sea, on a slide faded to rose',
+    name: 'Khan el-Franj, Saida',
+    fate: 'Recorded 1968',
+    position: '60% 60%',
+    wall: '#3a0d22',
+    glow: '#ff7f98',
+  },
+  {
+    src: '/legacy/gallery/200.jpg',
+    alt: 'The fountain court and double staircase of the palace of Beiteddine under a deep blue sky',
+    name: 'The Palace Court, Beiteddine',
+    fate: 'Recorded 1966',
+    position: '50% 58%',
+    wall: '#15193f',
+    glow: '#7d97ff',
+  },
+];
 
-function reveal(loaded: boolean, delayS: number, y = 20) {
-  return {
-    opacity: loaded ? 1 : 0,
-    transform: loaded ? 'translateY(0)' : `translateY(${y}px)`,
-    transition: `opacity 0.8s ${ease} ${delayS}s, transform 0.8s ${ease} ${delayS}s`,
-  } as React.CSSProperties;
+const HOLD_MS = 5600;
+
+/*
+ * The arcade, after the hall of the Sursock Palace (Beirut, 1860): three pointed
+ * arches on two slim marble columns. Drawn 900 units wide; the legs run on and
+ * the sill cuts them.
+ */
+const SPRING = 200;
+const LEG = 3000;
+const COLUMNS = [285, 615];
+const EYE = { x: 450, y: 330 };
+
+const spans = [
+  { x0: 0, x1: COLUMNS[0] - 5 },
+  { x0: COLUMNS[0] + 5, x1: COLUMNS[1] - 5 },
+  { x0: COLUMNS[1] + 5, x1: 900 },
+].map(({ x0, x1 }) => {
+  const half = (x1 - x0) / 2;
+  const rise = half * 1.2;
+  return { x0, x1, cx: x0 + half, rise, r: (half * half + rise * rise) / (2 * half) };
+});
+
+/* k < 1 gives the far side of the wall, drawn in toward the eye */
+const openings = (k: number) => {
+  const x = (n: number) => EYE.x + (n - EYE.x) * k;
+  const y = (n: number) => EYE.y + (n - EYE.y) * k;
+  return spans
+    .map(({ x0, x1, cx, rise, r }) => {
+      const arc = `A${r * k} ${r * k} 0 0 1`;
+      return `M${x(x0)} ${LEG}V${y(SPRING)}${arc} ${x(cx)} ${y(SPRING - rise)}${arc} ${x(x1)} ${y(SPRING)}V${LEG}Z`;
+    })
+    .join('');
+};
+
+/* A moulding that follows the arches and meets in a point over each column */
+const moulding = (d: number) =>
+  spans
+    .map(({ x0, x1, cx, r }, i) => {
+      const R = r + d;
+      const lift = (x: number, c: number) => SPRING - Math.sqrt(R * R - (x - c) ** 2);
+      const arc = `A${R} ${R} 0 0 1`;
+      const start = i > 0 ? `M${COLUMNS[i - 1]} ${lift(COLUMNS[i - 1], x0 + r)}` : `M${x0 - d} ${LEG}V${SPRING}`;
+      const end = i < 2 ? `${COLUMNS[i]} ${lift(COLUMNS[i], x1 - r)}` : `${x1 + d} ${SPRING}V${LEG}`;
+      return `${start}${arc} ${cx} ${lift(cx, x0 + r)}${arc} ${end}`;
+    })
+    .join('');
+
+const wall = `M-4000 -4000H4900V${LEG}H-4000Z${openings(1)}`;
+const capital = 'M-25 200h50v9h-5c0 13-9 15-9 27h-22c0-12-9-14-9-27h-5z';
+const pedestal = 'M-11 0h22v5h5v5c0 5 5 5 5 10h4v14h-50v-14h4c0-5 5-5 5-10v-5h5z';
+
+function Letters({ text, from }: { text: string; from: number }) {
+  let n = 0;
+  return (
+    <>
+      {text.split(' ').map((word, w) => (
+        <React.Fragment key={w}>
+          {w > 0 && ' '}
+          <span className="inline-block whitespace-nowrap">
+            {word.split('').map((ch, c) => (
+              <span key={c} className="hero-letter" style={{ '--i': from + n, '--n': n++ } as React.CSSProperties}>
+                <span>{ch}</span>
+              </span>
+            ))}
+          </span>
+        </React.Fragment>
+      ))}
+    </>
+  );
 }
 
 export default function HeroSection() {
-  const [loaded, setLoaded] = useState(false);
-  const imageRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const [entered, setEntered] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [{ current, previous }, setPlate] = useState({ current: 0, previous: -1 });
+  const sectionRef = useRef<HTMLElement>(null);
 
-  /* Entrance holds until the preloader curtain lifts */
+  /* The light comes up once the preloader curtain lifts */
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setLoaded(true);
+    const enter = () => {
+      setEntered(true);
+      setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
+    if (!isPreloaderRunning()) {
+      enter();
       return;
     }
-    let t: ReturnType<typeof setTimeout>;
-    const start = () => { t = setTimeout(() => setLoaded(true), 100); };
-
-    // No curtain this load (revisit within session) — enter right away.
-    if (!isPreloaderRunning()) {
-      start();
-      return () => clearTimeout(t);
-    }
-
-    window.addEventListener(DONE_EVENT, start, { once: true });
+    window.addEventListener(DONE_EVENT, enter, { once: true });
     // safety net in case the curtain never lifts
-    const fallback = setTimeout(() => setLoaded(true), 3600);
+    const fallback = setTimeout(enter, 3600);
     return () => {
-      window.removeEventListener(DONE_EVENT, start);
-      clearTimeout(t);
+      window.removeEventListener(DONE_EVENT, enter);
       clearTimeout(fallback);
     };
   }, []);
 
-  /* Pointer parallax — the photograph drifts against the type */
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-
-    const target = { x: 0, y: 0 };
-    const pos = { x: 0, y: 0 };
-
-    const onMove = (e: MouseEvent) => {
-      target.x = (e.clientX / window.innerWidth - 0.5) * 2;
-      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
-    };
-
-    let frame: number;
-    const animate = () => {
-      pos.x += (target.x - pos.x) * 0.06;
-      pos.y += (target.y - pos.y) * 0.06;
-      if (imageRef.current) {
-        imageRef.current.style.transform = `translate3d(${pos.x * -14}px, ${pos.y * -10}px, 0) scale(1.06)`;
-      }
-      if (contentRef.current) {
-        contentRef.current.style.transform = `translate3d(${pos.x * 7}px, ${pos.y * 5}px, 0)`;
-      }
-      frame = requestAnimationFrame(animate);
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    frame = requestAnimationFrame(animate);
+    if (!playing) return;
+    let live = true;
+    const next = (current + 1) % plates.length;
+    const timer = setInterval(() => {
+      // Once the walk begins, the view holds still.
+      if (document.hidden || window.scrollY > 80) return;
+      // Decoded first: a slow connection keeps the present view rather than showing a gap.
+      sectionRef.current
+        ?.querySelectorAll<HTMLImageElement>('.hero-plate img')
+        [next].decode()
+        .then(() => live && setPlate({ current: next, previous: current }), () => {});
+    }, HOLD_MS);
     return () => {
-      window.removeEventListener('mousemove', onMove);
-      cancelAnimationFrame(frame);
+      live = false;
+      clearInterval(timer);
     };
-  }, []);
+  }, [playing, current]);
+
+  /* Leaning toward the window: CSS transitions do the easing */
+  const lean = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = sectionRef.current;
+    el?.style.setProperty('--lean-x', String((e.clientX / window.innerWidth - 0.5) * 2));
+    el?.style.setProperty('--lean-y', String((e.clientY / window.innerHeight - 0.5) * 2));
+  };
+
+  const plate = plates[current];
 
   return (
-    <section className="relative min-h-[100svh] flex items-end overflow-hidden bg-[hsl(26_20%_4%)]">
-      {/* Photograph emerging from the dark, drifting against the cursor */}
-      <div ref={imageRef} className="absolute inset-0 will-change-transform">
-        <Image
-          src="/hero.jpeg"
-          alt="Traditional Lebanese stone villa above the Mediterranean at dusk"
-          fill
-          sizes="100vw"
-          style={{ objectFit: 'cover', objectPosition: '70% 50%' }}
-          className="animate-ken-burns"
-          priority
-        />
-        <div className="absolute inset-0 bg-[hsla(26,20%,4%,0.42)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[hsla(26,20%,4%,0.8)] via-transparent to-[hsl(26_20%_5%)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[hsla(26,20%,4%,0.86)] via-[hsla(26,20%,4%,0.42)] to-transparent" />
-      </div>
-
-      {/* Engraved title block — set low and left, like a lintel inscription */}
-      <div
-        ref={contentRef}
-        className="relative z-10 w-full container max-w-7xl mx-auto px-6 pt-36 pb-32 md:pb-36 will-change-transform"
-      >
-        <p
-          className="font-display text-[11px] sm:text-[12px] uppercase tracking-[0.42em] text-[hsl(38_52%_63%)] mb-8 md:mb-10"
-          style={reveal(loaded, 0.2)}
-        >
-          Beirut · Founded 1960
-        </p>
-
-        {loaded ? (
-          <CharReveal
-            as="h1"
-            className="font-display uppercase text-[hsl(40_30%_93%)] tracking-[0.04em] leading-[0.98] max-w-[13ch] text-[clamp(2.75rem,8.6vw,8rem)]"
-            delay={250}
-            stagger={34}
-          >
-            Guardians of a Vanishing Lebanon
-          </CharReveal>
-        ) : (
-          <h1 className="font-display uppercase opacity-0 tracking-[0.04em] leading-[0.98] max-w-[13ch] text-[clamp(2.75rem,8.6vw,8rem)]">
-            Guardians of a Vanishing Lebanon
-          </h1>
-        )}
-
-        <div
-          className="h-px bg-[hsla(38,52%,63%,0.55)] mt-10 md:mt-14 mb-8 origin-left"
-          style={{
-            transform: loaded ? 'scaleX(1)' : 'scaleX(0)',
-            transition: `transform 1.4s ${ease} 1.1s`,
-          }}
-        />
-
-        <div className="grid lg:grid-cols-12 gap-x-12 gap-y-10 items-end">
-          <p
-            className="lg:col-span-6 text-lg md:text-xl text-[hsla(40,25%,88%,0.92)] max-w-[46ch] leading-[1.6]"
-            style={reveal(loaded, 1.4)}
-          >
-            For sixty-five years, APSAD has stood between Lebanon&apos;s
-            architectural treasures and their disappearance — restoring,
-            documenting, and defending the places that hold our memory.
-          </p>
-
-          <div
-            className="lg:col-span-6 flex flex-col sm:flex-row gap-4 lg:justify-end"
-            style={reveal(loaded, 1.65)}
-          >
-            <Magnetic>
-              <Button
-                asChild
-                className="bg-[hsl(38_52%_63%)] hover:bg-[hsl(38_52%_70%)] text-[hsl(26_20%_7%)] h-[52px] w-full sm:w-auto min-w-[220px] font-display text-[12px] tracking-[0.25em] uppercase"
-              >
-                <Link href="/get-involved">Become a Guardian</Link>
-              </Button>
-            </Magnetic>
-
-            <Magnetic>
-              <Button
-                asChild
-                variant="outline"
-                className="border-[hsla(40,25%,85%,0.35)] bg-transparent text-[hsl(40_25%_90%)] hover:bg-[hsla(40,25%,90%,0.1)] hover:text-[hsl(40_25%_95%)] h-[52px] w-full sm:w-auto min-w-[220px] font-display text-[12px] tracking-[0.25em] uppercase"
-              >
-                <Link href="/gallery">Enter the Sites</Link>
-              </Button>
-            </Magnetic>
+    <section
+      ref={sectionRef}
+      id="hero"
+      className="hero"
+      data-entered={entered || undefined}
+      onPointerMove={lean}
+      style={{ '--hero-wall': plate.wall, '--hero-glow': plate.glow } as React.CSSProperties}
+    >
+      <div className="hero-stage">
+        <div className="hero-scene">
+          {/* Where the scroll leads */}
+          <div className="hero-hammam">
+            <Image
+              src="/archive/hammam-1.jpg"
+              alt="The great arch and octagonal marble fountain of the Hammam el-Jédid in Tripoli"
+              fill
+              sizes="100vw"
+              fetchPriority="low"
+              className="object-cover"
+            />
           </div>
-        </div>
-      </div>
 
-      {/* Colophon strip */}
-      <div
-        className="absolute bottom-0 inset-x-0 z-10"
-        style={{
-          opacity: loaded ? 1 : 0,
-          transition: `opacity 0.8s ${ease} 2.2s`,
-        }}
-        aria-hidden="true"
-      >
-        <div className="container max-w-7xl mx-auto px-6">
-          <div className="border-t border-[hsla(40,25%,85%,0.16)] py-5 flex items-center justify-between gap-6 font-display text-[10px] uppercase tracking-[0.35em] text-[hsla(40,25%,85%,0.7)]">
-            <span className="hidden sm:inline">Sursock Street · Achrafieh</span>
-            <span className="flex items-center gap-4 whitespace-nowrap">
-              <span
-                className="h-px w-10 bg-[hsl(38_52%_63%)]"
-                style={{ animation: 'gold-pulse 2.4s ease-in-out infinite' }}
-              />
-              Scroll — The Record
+          <div className="hero-plates">
+            {plates.map((p, i) => (
+              <div
+                key={p.src}
+                className="hero-plate"
+                data-state={i === current ? (previous < 0 ? 'first' : 'current') : i === previous ? 'previous' : undefined}
+              >
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  fill
+                  sizes="(max-width: 1023px) 125vw, 66vw"
+                  priority={i === 0}
+                  fetchPriority={i === 0 ? 'high' : 'low'}
+                  loading={i === 0 ? undefined : 'eager'}
+                  className="object-cover"
+                  style={{ objectPosition: p.position }}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="hero-wall" aria-hidden="true">
+            <svg className="hero-arcade" viewBox="0 0 900 400">
+              <defs>
+                <radialGradient id="hero-spill" gradientUnits="userSpaceOnUse" cx="450" cy="330" r="760">
+                  <stop offset="0" stopColor="var(--hero-glow)" stopOpacity="0.5" />
+                  <stop offset="0.55" stopColor="var(--hero-glow)" stopOpacity="0.12" />
+                  <stop offset="1" stopColor="var(--hero-glow)" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="hero-marble" gradientUnits="userSpaceOnUse" x1="-25" x2="25">
+                  <stop offset="0.2" className="hero-marble-shade" />
+                  <stop offset="0.42" className="hero-marble-lit" />
+                  <stop offset="0.85" className="hero-marble-shade" />
+                </linearGradient>
+              </defs>
+              <path d={openings(1) + openings(0.968)} fillRule="evenodd" className="hero-jamb" />
+              <path d={wall} fillRule="evenodd" fill="var(--hero-wall)" />
+              <path d={wall} fillRule="evenodd" fill="url(#hero-spill)" className="hero-light" />
+              <path d={openings(1)} className="hero-line-edge" />
+              <path d={moulding(13)} className="hero-line-moulding" />
+              <path d={moulding(19)} className="hero-line-moulding" />
+              {COLUMNS.map((x) => (
+                <g key={x} transform={`translate(${x} 0)`} fill="url(#hero-marble)">
+                  <path d={`M-11 234h22V${LEG}h-22z`} />
+                  <path d={capital} />
+                </g>
+              ))}
+            </svg>
+            <svg className="hero-bases" viewBox="0 0 900 34" fill="url(#hero-marble)">
+              {COLUMNS.map((x) => (
+                <path key={x} d={pedestal} transform={`translate(${x} 0)`} />
+              ))}
+            </svg>
+            <div className="hero-sill" />
+          </div>
+
+          <div className="hero-dusk" />
+
+          <h1 className="hero-title font-display">
+            <span className="sr-only">Guardians of a Vanishing Lebanon</span>
+            <span aria-hidden="true" className="hero-guardians">
+              <Letters text="Guardians of" from={0} />
             </span>
-            <span className="hidden sm:inline">Depuis 1960</span>
+            <span aria-hidden="true" className="hero-line">
+              <span className="hero-vanishing">
+                <Letters text="a Vanishing" from={11} />
+              </span>{' '}
+              <span className="hero-lebanon">
+                <Letters text="Lebanon" from={21} />
+              </span>
+            </span>
+          </h1>
+
+          <div className="hero-foot">
+            <div className="hero-captions">
+              <div className="hero-caption hero-caption-plate">
+                <button
+                  type="button"
+                  onClick={() => setPlaying((p) => !p)}
+                  aria-label={playing ? 'Pause the photographs' : 'Play the photographs'}
+                  className="hero-toggle"
+                >
+                  {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+                </button>
+                <p key={current} className="hero-caption-text">
+                  <em>{plate.fate}</em>
+                  <span>{plate.name}</span>
+                </p>
+              </div>
+              <p className="hero-caption hero-caption-hammam hero-caption-text">
+                <em>Restored 1964</em>
+                <span>Hammam el-Jédid, Tripoli</span>
+              </p>
+            </div>
+
+            <span className="hero-cue font-display" aria-hidden="true">
+              Step inside
+            </span>
+
+            <Link href="/get-involved" className="hero-action font-display group">
+              <span>Become a Guardian</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-x-1.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
         </div>
+
+        <p className="hero-creed">
+          Since 1960, APSAD has stood between Lebanon&apos;s architectural treasures and their
+          disappearance, restoring, documenting, and defending the places that hold our memory.
+        </p>
       </div>
     </section>
   );
