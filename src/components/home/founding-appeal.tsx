@@ -15,7 +15,7 @@ export function FoundingAppeal() {
         </Reveal>
 
         <figure>
-          <Reveal delay={150}>
+          <Reveal>
             <div className="grid lg:grid-cols-12 gap-x-12">
               <blockquote
                 className="relative lg:col-span-10 font-body italic leading-[1.14] text-foreground"
@@ -34,7 +34,7 @@ export function FoundingAppeal() {
             </div>
           </Reveal>
 
-          <Reveal delay={300}>
+          <Reveal>
             <div className="mt-14 md:mt-20 border-t border-border pt-8 grid lg:grid-cols-12 gap-x-12 gap-y-8">
               <figcaption className="lg:col-span-5">
                 <span className="font-display text-[11px] uppercase tracking-[0.32em] text-muted-foreground">

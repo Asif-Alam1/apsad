@@ -94,7 +94,7 @@ modernism** (see PRODUCT.md).
 - Gold by night (#CFA968), bronze by day (#8A6B34) — the primary itself inverts
 - Square corners everywhere (radius 0); depth from tonal inversion, never shadows
 - Film grain at 2.8% over everything; 1px hairline rules as the only ornament
-- Signature motion: preloader curtain, Lenis inertial scroll, char-carve reveals, pointer-parallax hero, clip-path image unveilings, labeled cursor
+- Signature motion: preloader curtain, Lenis inertial scroll, char-carve reveals, the walk through the Triple Arch, clip-path image unveilings, labeled cursor
 
 ## 2. Colors
 
@@ -118,6 +118,7 @@ Two rooms, one palette: night materials (umber, candle ivory, gold leaf) and day
 
 ### Named Rules
 **The Inversion Rule.** Section contrast comes from full tonal inversion (nocturne ↔ limestone), never pastel tints. The chiaroscuro rhythm on the home page is: night, night, night, day, day, day, night, night.
+**The Tinted Room Rule.** The home hero is the one place where colour leaves the palette. Its wall takes a dark (`--hero-wall`) and its light a bright (`--hero-glow`) from the aged slide in the window: ember, umber, wine, indigo. A new photograph brings its own pair, sampled from the slide and never invented. Ivory type on the wall stays at 7:1 or better.
 **The Gold-Is-Light Rule.** Gold behaves like light, not paint: type, hairlines, nodes, small fills. Never large gold surfaces.
 
 ## 3. Typography
@@ -143,7 +144,7 @@ Two rooms, one palette: night materials (umber, candle ivory, gold leaf) and day
 Flat, like masonry. Depth comes from tonal inversion, image scrims (gradient washes of the ground color at 0.5–0.85 alpha), 1px hairlines, and the global film grain. No decorative box-shadows anywhere; overlays (dialogs, sheets) keep only shadcn's minimum separation.
 
 ### Named Rules
-**The Plate Rule.** Every photograph is printed in one warm monochrome (`.plate`: grayscale + 26% sepia) so archive prints, event snapshots and portraits read as a single collection; inside a `.plate-hover` parent the original colour develops on hover or focus. The archive is small (about 800px), so plates are shown at or near native size inside a hairline mat with a typeset caption beneath (plate number left, label right) — never stretched across a viewport. The home hero and photography break are the only full-bleed images.
+**The Plate Rule.** Every photograph is printed in one warm monochrome (`.plate`: grayscale + 26% sepia) so archive prints, event snapshots and portraits read as a single collection; inside a `.plate-hover` parent the original colour develops on hover or focus. The archive is small (about 800px), so plates are shown at or near native size inside a hairline mat with a typeset caption beneath (plate number left, label right) — never stretched across a viewport. The home hero is the one exception on both counts: its slides keep their drifted colour, and the Hammam el-Jédid at the end of the walk fills the screen, toned to candlelight and darkened so its grain reads as stone.
 **The Stone-Doesn't-Float Rule.** No drop shadows on cards, buttons, or sections — invert or rule off instead.
 
 ## 5. Components
@@ -154,7 +155,8 @@ Flat, like masonry. Depth comes from tonal inversion, image scrims (gradient was
 - **Bronze (daylight primary):** Bronze fill, Limestone text; hover 90%
 - **Ghost (nocturne):** 1px ivory/35% border, transparent, ivory text; hover ivory/10 wash
 - **Focus:** 2px ring in the ground's primary (`--ring`)
-- Hero and finale CTAs wrap in `Magnetic` (cursor-attracted)
+- The finale CTA wraps in `Magnetic` (cursor-attracted)
+- The home hero carries a single action: a gold button on small screens, a plain text link with an arrow from 1024px, where the header already holds the gold one
 
 ### Cards / Containers
 Ruled rows beat cards. Lists (aims, affiliations, regions, privileges) are hairline-ruled rows with Marcellus lead + Garamond note. Where surfaces exist (gallery lightbox panel) they are flat with hairline borders, square corners.
@@ -163,7 +165,7 @@ Ruled rows beat cards. Lists (aims, affiliations, regions, privileges) are hairl
 1px hairline stroke, ground-colored fill, square, h-10+; gold/bronze focus ring; destructive red reserved for validation.
 
 ### Navigation
-Fixed transparent header; after 50px of scroll it becomes a near-opaque ground-colour bar (95-96%) with a hairline bottom border. Route-aware chrome: nocturne pages (home, gallery) get ivory/gold chrome, daylight pages get ink/bronze. Nav links carry a hairline that draws in from the left on hover and focus and stays under the active item. Gold 2px scroll-progress bar. Four links (The Association · The Work · The Sites · Journal); Home is the wordmark and Get Involved is the CTA. Mobile: a full-height nocturne index — gold 01-05 numerals (Home first), large Marcellus caps links between hairline rules, the member button full-width at the foot, then the address, telephone and email.
+Fixed transparent header; after 50px of scroll (on the home page, once the hero lets go) it becomes a near-opaque ground-colour bar (95-96%) with a hairline bottom border. Route-aware chrome: nocturne pages (home, gallery) get ivory/gold chrome, daylight pages get ink/bronze. Nav links carry a hairline that draws in from the left on hover and focus and stays under the active item. Gold 2px scroll-progress bar. Four links (The Association · The Work · The Sites · Journal); Home is the wordmark and Get Involved is the CTA. Mobile: a full-height nocturne index — gold 01-05 numerals (Home first), large Marcellus caps links between hairline rules, the member button full-width at the foot, then the address, telephone and email.
 
 ### Assistant
 The chatbot launcher is a hairline umber tab with a gold icon and an "Ask" label (gold fill on hover only). The panel is square and unshadowed: Marcellus caps title, Garamond messages (visitor in a hairline box, assistant with a thin gold left rule), suggestions as ruled text rows, a `.field-line` input with a text "Send".
@@ -189,9 +191,12 @@ The chatbot launcher is a hairline umber tab with a gold icon and an "Ask" label
 ### Signature Components
 - **Preloader curtain** (`ui/preloader.tsx`): once per session — APSAD carves in gold on black, hairline draws, curtain lifts (1.05s expo). Dispatches `apsad:preloader-done`; the hero holds its entrance for it.
 - **Lenis inertial scroll** (`ui/smooth-scroll.tsx`): duration 1.15, expo easing; disabled under reduced motion.
+- **Reveal** (`ui/reveal.tsx`): the block entrance, a 20px rise and fade over 0.7s. It plays while the page is moving, so keep it short, and don't delay blocks that are stacked down the page: scrolling already staggers them.
 - **CharReveal** (`ui/char-reveal.tsx`): per-character carve-in for display type.
-- **Pointer-parallax hero**: photograph drifts −14px against cursor, type +7px with it, over Ken Burns.
-- **The Record timeline** (`home/restoration-timeline.tsx`): 300vh sticky section driving a horizontal track; gold-node thread, alternating entries, live gold year ticker (1960→2016), progress hairline. Below 1024px or under reduced motion it falls back to a mandatory scroll-snap strip, so each swipe rests on a whole entry.
+- **The Triple Arch** (`HeroSection.tsx`, `.hero-*` in globals.css): the visitor stands inside a Lebanese house and looks out through its triple arcade, drawn in SVG after the Sursock Palace hall. Four archive slides change every 5.6s (with a pause button), rising past all three openings in one movement on the same clock as the wall colour, and each caption gives what the APSAD record says became of the place: Lost, Restored, Recorded. Scrolling walks through the middle arch while "a vanishing" fades letter by letter, leaving "Guardians of Lebanon" inside a hammam the association restored.
+  - The walk is native CSS (`view-timeline`), with no scroll listener. Browsers without it, reduced motion, and screens under 34rem tall get the still view with the creed below.
+  - Fates come from the photograph's own record. Never write one from memory.
+- **The Record timeline** (`home/restoration-timeline.tsx`): 300vh sticky section driving a horizontal track; gold-node thread, alternating entries, live gold year ticker that counts from entry to entry, progress hairline. Each entry hangs a matted plate on the other side of the thread; the photograph must be of the place its own archive record names. Below 1024px or under reduced motion it falls back to a mandatory scroll-snap strip, so each swipe rests on a whole entry.
 - **The archive hang** (`home/photography-break.tsx`): four genuine archive plates hung salon-style at staggered heights on the nocturne, each matted, numbered and captioned; colour develops on hover.
 - **Labeled cursor** (`ui/cursor-follower.tsx`): blend-difference dot; grows ×2.8 over interactives; morphs into a 76px gold disc with tracked caps over `[data-cursor-label]` ("View" on gallery cards and plates). Mounted only while `(hover: hover) and (pointer: fine) and (min-width: 1024px)` matches with motion allowed, and unmounts live when that stops being true.
 - **Marquee band**: trilingual (FR/EN/AR) gold tracked caps on the nocturne.
@@ -216,4 +221,4 @@ Semantic z-scale (globals.css): grain 30 < header 40 < overlays 50 < cursor 60 <
 - **Don't** import "startup/SaaS modernism" — no gradient text, rounded cards, or glassmorphism (PRODUCT.md anti-reference).
 - **Don't** apply `font-bold` to Marcellus — one weight exists; synthesis is disabled and would look broken.
 - **Don't** introduce a sans-serif; the fully-serif stack is the identity.
-- **Don't** add a second scroll-hijacked section — The Record is the one and only.
+- **Don't** add a third scroll-pinned section — the home page has two, the Triple Arch and The Record, and that is the limit.

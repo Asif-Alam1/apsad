@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useEffect, useCallback } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 
@@ -9,7 +10,13 @@ interface TimelineEntry {
   title: string
   place: string
   description: string
+  /** From the archive, matched to the place by its own record */
+  photo: string
+  alt: string
+  focus?: string
 }
+
+const PANEL_H = 'h-[clamp(480px,66vh,600px)]'
 
 const ENTRIES: TimelineEntry[] = [
   {
@@ -17,60 +24,82 @@ const ENTRIES: TimelineEntry[] = [
     title: 'The Appeal',
     place: 'Beirut',
     description: 'APSAD is founded and issues its first appeal to the Lebanese people.',
+    photo: '/archive/beirut-aerial-1.jpg',
+    alt: 'Beirut and its river from the air',
   },
   {
     year: '1962',
     title: 'El-Dine Residence',
     place: 'Abey',
     description: 'The first restoration — a historic house later chosen as the British Ambassador’s residence.',
+    photo: '/legacy/gallery/293.jpg',
+    alt: 'The El-Dine residence in Abey, a stone house behind a tall cypress',
   },
   {
     year: '1964',
     title: 'Hammam el-Jédid',
     place: 'Tripoli',
     description: 'The 18th-century bathhouse restored with the Directorate General of Antiquities.',
+    photo: '/archive/hammam-3.jpg',
+    alt: 'Daylight through the pierced dome of the Hammam el-Jédid',
   },
   {
     year: '1969',
     title: 'Mar Estephan',
     place: 'Batroun',
     description: 'The coastal church returned to its parish, stone by stone.',
+    photo: '/legacy/gallery/202.jpg',
+    alt: 'The vaulted nave of Saint Stephen’s church in Batroun',
+    focus: '50% 70%',
   },
   {
     year: '1972',
     title: 'Deir el-Qamar',
     place: 'The Chouf',
     description: 'A rehabilitated residence becomes APSAD’s regional home in the mountains.',
+    photo: '/archive/deirelkamar-3.jpg',
+    alt: 'The serail of Deir el-Qamar above its valley',
   },
   {
     year: '1978',
     title: 'The Jeweler’s Souk',
     place: 'Beirut',
     description: 'Reconstruction plans drawn for the old gold souk in the wake of war.',
+    photo: '/archive/bijoutiers-3.jpg',
+    alt: 'Shop signs over the arches of the Jeweler’s Souk in Beirut',
+    focus: '50% 75%',
   },
   {
     year: '2001',
     title: 'The Old Souk',
     place: 'Jounieh',
     description: 'Rehabilitation and a pedestrian revival return evenings to the souk.',
+    photo: '/legacy/gallery/138.jpg',
+    alt: 'The old souk street in Jounieh, a car parked by its stone houses',
   },
   {
     year: '2012',
     title: 'Zaki Nassif House',
     place: 'Mashghara',
     description: 'The composer’s heirs entrust his family house to APSAD.',
+    photo: '/legacy/events/42/011.jpg',
+    alt: 'The restored Nassif house in Mashghara with its blue shutters',
   },
   {
-    year: '2015',
+    year: '2016',
     title: 'Zaki Nassif Museum',
     place: 'Mashghara',
     description: 'Museum, cultural centre, and music school open their doors.',
+    photo: '/legacy/events/42/006.jpg',
+    alt: 'A room of the Zaki Nassif Museum hung with paintings',
   },
   {
     year: '2016',
     title: 'Nahr el-Kalb',
     place: 'Kesrouan',
     description: 'With Factum Foundation, the river’s ancient stelae are studied for preservation.',
+    photo: '/archive/nahrelkalb.jpg',
+    alt: 'The three-arched stone bridge over Nahr el-Kalb',
   },
 ]
 
@@ -79,13 +108,14 @@ function EntryPanel({ entry, index, strip }: { entry: TimelineEntry; index: numb
     return (
       <div className="relative shrink-0 w-[78vw] sm:w-[340px] snap-start pt-10 pr-8">
         <span className="absolute left-0 top-0 -translate-y-1/2 h-2.5 w-2.5 bg-primary" aria-hidden="true" />
+        <EntryPhoto entry={entry} className="aspect-[4/3] mb-8" />
         <EntryText entry={entry} />
       </div>
     )
   }
   const yearAbove = index % 2 === 0
   return (
-    <div className="relative shrink-0 w-[78vw] sm:w-[340px] lg:w-[360px] h-[440px] lg:h-[480px] snap-start">
+    <div className={`relative shrink-0 w-[360px] ${PANEL_H}`}>
       {/* Node on the continuous thread */}
       <span
         className="absolute left-0 top-1/2 -translate-y-1/2 h-2.5 w-2.5 bg-primary"
@@ -97,6 +127,27 @@ function EntryPanel({ entry, index, strip }: { entry: TimelineEntry; index: numb
         }`}
       >
         <EntryText entry={entry} />
+      </div>
+      {/* The photograph hangs on the other side of the thread */}
+      <div className={`absolute left-0 right-8 h-1/2 ${yearAbove ? 'top-1/2 pt-9' : 'bottom-1/2 pb-9'}`}>
+        <EntryPhoto entry={entry} className="h-full" />
+      </div>
+    </div>
+  )
+}
+
+function EntryPhoto({ entry, className }: { entry: TimelineEntry; className: string }) {
+  return (
+    <div className={`border border-border p-2.5 ${className}`}>
+      <div className="relative h-full overflow-hidden">
+        <Image
+          src={entry.photo}
+          alt={entry.alt}
+          fill
+          sizes="(max-width: 639px) 70vw, 330px"
+          className="plate object-cover"
+          style={{ objectPosition: entry.focus }}
+        />
       </div>
     </div>
   )
@@ -117,7 +168,7 @@ function ClosingPanel({ strip }: { strip: boolean }) {
   return (
     <div
       className={`relative shrink-0 w-[78vw] sm:w-[380px] snap-start ${
-        strip ? 'pt-10' : 'h-[440px] lg:h-[480px] flex items-center'
+        strip ? 'pt-10' : `${PANEL_H} flex items-center`
       }`}
     >
       <span
@@ -147,7 +198,7 @@ function TimelineHeading({ strip = false }: { strip?: boolean }) {
       className={
         strip
           ? 'px-6 md:px-12 max-w-2xl'
-          : 'shrink-0 w-[460px] pr-20 flex flex-col justify-center h-[480px]'
+          : `shrink-0 w-[460px] pr-20 flex flex-col justify-center ${PANEL_H}`
       }
     >
       <p className="font-display text-[11px] uppercase tracking-[0.42em] text-primary mb-6">
@@ -157,11 +208,11 @@ function TimelineHeading({ strip = false }: { strip?: boolean }) {
         className="font-display uppercase tracking-[0.04em] leading-[1.08] text-foreground"
         style={{ fontSize: 'clamp(2rem, 3.6vw, 3.25rem)' }}
       >
-        Sixty-five years of rescue
+        Six decades of rescue
       </h2>
       <p className="text-lg text-muted-foreground leading-relaxed mt-6 max-w-[36ch]">
         Churches, souks, bathhouses, and family houses — each entry below is a
-        place that still stands because someone refused to let it fall.
+        place someone refused to let fall.
       </p>
     </div>
   )
@@ -216,29 +267,31 @@ export function RestorationTimeline() {
   useEffect(() => {
     if (!sticky || travel === 0) return
 
-    let frame = 0
+    // Scroll events already come once a frame, while layout is clean. Waiting for
+    // requestAnimationFrame would measure after other writes and force a second layout.
     const onScroll = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        if (!wrapRef.current || !trackRef.current) return
-        const rect = wrapRef.current.getBoundingClientRect()
-        const total = rect.height - window.innerHeight
-        const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
-        trackRef.current.style.transform = `translate3d(${-progress * travel}px, 0, 0)`
-        if (progressRef.current) {
-          progressRef.current.style.transform = `scaleX(${progress})`
-        }
-        if (tickerRef.current) {
-          tickerRef.current.textContent = String(Math.round(1960 + progress * (2016 - 1960)))
-        }
-      })
+      if (!wrapRef.current || !trackRef.current) return
+      const rect = wrapRef.current.getBoundingClientRect()
+      const total = rect.height - window.innerHeight
+      const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
+      trackRef.current.style.transform = `translate3d(${-progress * travel}px, 0, 0)`
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`
+      }
+      if (tickerRef.current) {
+        // The entries are evenly spaced, their years are not: count from entry to entry
+        const at = progress * (ENTRIES.length - 1)
+        const from = Number(ENTRIES[Math.floor(at)].year)
+        const to = Number(ENTRIES[Math.ceil(at)].year)
+        const year = String(Math.round(from + (at % 1) * (to - from)))
+        if (tickerRef.current.textContent !== year) tickerRef.current.textContent = year
+      }
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => {
       window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(frame)
     }
   }, [sticky, travel])
 
@@ -259,8 +312,8 @@ export function RestorationTimeline() {
     >
       {/* The continuous thread */}
       <div
-        className={`absolute left-0 h-px bg-border ${sticky ? 'top-1/2' : 'top-3'}`}
-        style={{ width: contentW ? `${contentW}px` : '100%' }}
+        className={`absolute h-px bg-border ${sticky ? 'left-[508px] top-1/2' : 'left-0 top-3'}`}
+        style={{ width: contentW ? `${contentW - (sticky ? 508 : 0)}px` : '100%' }}
         aria-hidden="true"
       />
       {sticky && <TimelineHeading />}
@@ -289,13 +342,13 @@ export function RestorationTimeline() {
       className="relative"
       style={{ height: `calc(100vh + ${travel}px)` }}
     >
-      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center">
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center pt-8">
         {track}
         {/* Live year ticker + progress hairline */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3" aria-hidden="true">
+        <div className="absolute bottom-10 [@media(max-height:820px)]:bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 [@media(max-height:820px)]:gap-2" aria-hidden="true">
           <span
             ref={tickerRef}
-            className="font-display text-4xl lg:text-5xl text-primary tabular-nums leading-none"
+            className="font-display text-5xl [@media(max-height:820px)]:text-3xl text-primary tabular-nums leading-none"
           >
             1960
           </span>

@@ -461,7 +461,7 @@ export default function AboutPage() {
                   as="h2"
                   className="font-display uppercase tracking-[0.03em] text-[clamp(2.2rem,5vw,4rem)] leading-[1.04]"
                 >
-                  Sixty-five years, and counting
+                  Since 1960, and counting
                 </SplitText>
               </div>
               <div className="md:col-span-5">

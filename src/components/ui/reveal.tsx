@@ -9,11 +9,12 @@ interface RevealProps {
   direction?: 'up' | 'down' | 'left' | 'right'
 }
 
+// Kept short: this moves while the page is scrolling, and a long slide reads as lag
 const offsets: Record<string, string> = {
-  up: 'translate3d(0, 48px, 0)',
-  down: 'translate3d(0, -48px, 0)',
-  left: 'translate3d(48px, 0, 0)',
-  right: 'translate3d(-48px, 0, 0)',
+  up: 'translate3d(0, 20px, 0)',
+  down: 'translate3d(0, -20px, 0)',
+  left: 'translate3d(20px, 0, 0)',
+  right: 'translate3d(-20px, 0, 0)',
 }
 
 export function Reveal({
@@ -59,9 +60,9 @@ export function Reveal({
       className={className}
       style={{
         opacity: shouldHide ? 0 : 1,
-        transform: shouldHide ? offsets[direction] : 'translate3d(0, 0, 0)',
+        transform: shouldHide ? offsets[direction] : 'none',
         transition: visible
-          ? `opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`
+          ? `opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`
           : 'none',
       }}
     >

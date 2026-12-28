@@ -21,7 +21,7 @@ const involvementOptions = [
     description:
       "Lend your skills to the work itself — from field restoration to archival research.",
     details:
-      "APSAD welcomes volunteers of every background: hands-on restoration, digital archiving, educational outreach, or the quiet administration that keeps a sixty-five-year-old association running.",
+      "APSAD welcomes volunteers of every background: hands-on restoration, digital archiving, educational outreach, or the quiet administration that keeps an association founded in 1960 running.",
   },
   {
     title: "Become a Member",
