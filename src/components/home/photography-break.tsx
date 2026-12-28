@@ -9,7 +9,7 @@ import { Reveal } from '@/components/ui/reveal'
  */
 const plates = [
   { src: '/archive/hammam-2.jpg', title: 'Hammam el-Jédid, Tripoli', offset: '' },
-  { src: '/archive/bijoutiers-1.jpg', title: "The Jeweler's Souk, Beirut", offset: 'lg:mt-24' },
+  { src: '/archive/sofar-1.jpg', title: 'The Sursock Palace, Sofar', offset: 'lg:mt-24' },
   { src: '/archive/khan-khayatin.jpg', title: 'The Khans of Tripoli', offset: 'lg:mt-10' },
   { src: '/archive/salima-1.jpg', title: 'Salima', offset: 'lg:mt-32' },
 ]

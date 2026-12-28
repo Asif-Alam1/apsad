@@ -142,7 +142,7 @@ export function Footer() {
 
       {/* Copyright */}
       <div className="border-t border-border">
-        <div className="container max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div className="container max-w-7xl mx-auto px-6 py-6 sm:pr-32 2xl:pr-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground/70">
             &copy; {new Date().getFullYear()} APSAD. All rights reserved.
           </p>

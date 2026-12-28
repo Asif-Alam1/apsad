@@ -285,8 +285,8 @@ export default function GalleryPage() {
             <div className="md:col-span-5 md:pb-3">
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-foreground/80 max-w-[38ch]">
                 Souks and khans, palaces and villages — from the association&apos;s
-                own archive, photographed by APSAD&apos;s surveyors across sixty-five
-                years of fieldwork.
+                own archive, photographed by APSAD&apos;s surveyors across six
+                decades of fieldwork.
               </p>
               <p className={`${LABEL} tabular-nums text-muted-foreground mt-7`}>
                 Selected <span className="text-primary">·</span>{" "}

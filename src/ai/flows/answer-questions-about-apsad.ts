@@ -281,7 +281,7 @@ Also: campaigns, conferences, debates, publications (in French, English, and Ara
 - 1979: Studies for Amshit's public place and the Hôpital des Arts et Métiers in Beirut
 - 2001–2003: Old souk of Jounieh rehabilitation; historic house in Jbeil restored as tourist information centre for Kesrouan-Jbeil-Batroun; Jounieh town hall façade
 - 2012: Zaki Nassif's house in Mashghara donated by his heirs to APSAD (land register 4284/2012); architect Yasmine Makaroun studied its conversion
-- 2014–2015: Zaki Nassif house opens as a museum, cultural centre, and music school
+- 2014–2016: Zaki Nassif house restored (2014–2015), then inaugurated on 21 May 2016 as a museum, cultural centre, and music school
 - 2016: Partnership with Factum Foundation to study the ancient stelae of Nahr el-Kalb; restoration of the old Hammam of Tripoli (a former APSAD headquarters)
 
 ### Development Projects:
